@@ -110,6 +110,17 @@ jobs:
           def i(v):
               return v if isinstance(v, int) and not isinstance(v, bool) else None
 
+          def coord(v, max_abs):
+              if isinstance(v, bool) or v is None:
+                  return None
+              try:
+                  n = float(v)
+              except (TypeError, ValueError):
+                  return None
+              if n != n or abs(n) > max_abs:
+                  return None
+              return n
+
           def named(v):
               v = obj(v)
               return {"id": v["id"], "name": v["name"]} if v and i(v.get("id")) is not None and s(v.get("name")) else None
@@ -166,6 +177,8 @@ jobs:
                   } if r else None,
                   "pad": {
                       "id": p.get("id"), "name": p.get("name"),
+                      "latitude": coord(p.get("latitude"), 90.0),
+                      "longitude": coord(p.get("longitude"), 180.0),
                       "location": {"id": loc.get("id"), "name": loc.get("name"), "country": country(loc.get("country"))} if loc else None,
                   } if p else None,
               }
